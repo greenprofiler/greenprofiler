@@ -44,18 +44,18 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Build Release Binary
-        run: cargo build --release --target ${{ matrix.target }} --bin greenprofiler
+        run: cargo build --release --target ${{ matrix.target }} --bin greenprofiler --bin gp
 
       - name: Package Binary (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path target/${{ matrix.target }}/release/greenprofiler.exe, README.md, LICENSE -DestinationPath ${{ matrix.asset_name }}
+          Compress-Archive -Path target/${{ matrix.target }}/release/greenprofiler.exe, target/${{ matrix.target }}/release/gp.exe, README.md, LICENSE -DestinationPath ${{ matrix.asset_name }}
 
       - name: Package Binary (Unix)
         if: runner.os != 'Windows'
         run: |
-          zip -j ${{ matrix.asset_name }} target/${{ matrix.target }}/release/greenprofiler README.md LICENSE
+          zip -j ${{ matrix.asset_name }} target/${{ matrix.target }}/release/greenprofiler target/${{ matrix.target }}/release/gp README.md LICENSE
 
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
