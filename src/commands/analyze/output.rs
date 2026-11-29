@@ -111,6 +111,8 @@ pub fn write_reports(report: &CodeQualityReport, flags: &CliFlags) -> String {
     let _ = ReportGenerator::save_json(&json_val, &json_path);
     let _ = ReportGenerator::generate_code_quality_html(&json_val, &html_path);
 
+    print_framework_advisor_summary(&fw_report);
+
     println!(
         "\nHasil JSON tersimpan di : {}",
         std::fs::canonicalize(&json_path)
@@ -125,4 +127,35 @@ pub fn write_reports(report: &CodeQualityReport, flags: &CliFlags) -> String {
     );
     println!("================================================================\n");
     html_path
+}
+
+fn print_framework_advisor_summary(fw: &crate::framework_advisor::FrameworkComparisonReport) {
+    println!("----------------------------------------------------------------");
+    println!("Green Framework Migration & Benchmark Advisor (Hukum Amdahl):");
+    println!(
+        "  Dekomposisi Beban : {:.1}% Framework Tax | {:.1}% Logika Bisnis",
+        fw.framework_tax_share_pct, fw.app_logic_share_pct
+    );
+    println!("\n  [Backend Projections]");
+    for b in &fw.backend_comparisons {
+        let mark = if b.is_current { " (Current)" } else { "" };
+        println!(
+            "  * {:<36} : {:.4} J/req ({:>+5.1}%) | Kapasitas: {:>5} user",
+            format!("{}{}", b.framework_name, mark),
+            b.projected_energy_j_per_req,
+            if b.energy_saving_pct > 0.0 { -b.energy_saving_pct } else { 0.0 },
+            b.projected_max_users_80pct
+        );
+    }
+    println!("\n  [Frontend Projections]");
+    for f in &fw.frontend_comparisons {
+        let mark = if f.is_current { " (Current)" } else { "" };
+        println!(
+            "  * {:<36} : {:.4} J/req ({:>+5.1}%) | Kapasitas: {:>5} user",
+            format!("{}{}", f.framework_name, mark),
+            f.projected_energy_j_per_req,
+            if f.energy_saving_pct > 0.0 { -f.energy_saving_pct } else { 0.0 },
+            f.projected_max_users_80pct
+        );
+    }
 }
