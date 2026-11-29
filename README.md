@@ -44,31 +44,32 @@ Green Profiler is engineered with a strict **Zero-Dependency Runtime** philosoph
 Choose your operating system:
 
 ### 1. Windows (PowerShell)
-Run in PowerShell to automatically download, extract, and register the binary to your user `PATH`:
 ```powershell
 irm https://greenprofiler.github.io/install/install.ps1 | iex
 ```
+> Automatically installs to `~\.greenprofiler\bin`, adds it to User `PATH`, and configures your PowerShell profile so both `greenprofiler` and `gp` work in every new terminal.
 
 ### 2. Windows (Command Prompt / CMD)
-Run in Command Prompt:
 ```cmd
 curl -fsSL https://greenprofiler.github.io/install/install.cmd -o install.cmd && install.cmd && del install.cmd
 ```
 
-### 3. macOS & Linux (Terminal)
-Run in Terminal (supports Linux x64, macOS Apple Silicon M1/M2/M3/M4, and macOS Intel):
+### 3. macOS & Linux (bash / zsh / fish)
 ```bash
 curl -fsSL https://greenprofiler.github.io/install/install.sh | bash
 ```
+> Installs to `~/.greenprofiler/bin`, adds `PATH` export, and injects `alias gp="greenprofiler"` into your shell profile (`.bashrc`, `.zshrc`, or fish config). After installation, run `source ~/.bashrc` (or `~/.zshrc`), or simply open a new terminal.
 
-Once installed, open a new terminal window. You can immediately invoke either `greenprofiler` or `gp`:
+Once installed, both `greenprofiler` and `gp` are available globally across **PowerShell, CMD, bash, zsh, and fish**:
 ```bash
-# 1. Initialize routes and configuration automatically
-greenprofiler init
-
-# 2. Run energy & code quality profiling
-greenprofiler run
+gp version        # Green Profiler v1.9.1
+gp init           # Discover routes & generate config
+gp run            # Energy profiling & code quality
+gp analyze        # Static analysis & framework advisor
+gp simulate --users 2500 --cores 8
 ```
+
+> **PowerShell note:** On Windows, PowerShell reserves `gp` as a built-in alias for `Get-ItemProperty`. The installer automatically overrides it in your PowerShell profile by adding `function gp { & greenprofiler @args }`. No manual step needed.
 
 ---
 
