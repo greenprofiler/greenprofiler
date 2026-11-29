@@ -1,4 +1,4 @@
-//! Green Profiler v1.9.0 - Rust Native Architecture
+//! Green Profiler v1.9.1 - Rust Native Architecture
 //! Universal Process-Level Energy Profiler & Green-Maintainability Framework
 
 pub mod analyzer;

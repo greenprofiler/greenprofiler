@@ -2,7 +2,7 @@
 
 pub fn print_banner() {
     println!("================================================================");
-    println!("   GREEN PROFILER v1.9.0 (Rust Native Architecture)             ");
+    println!("   GREEN PROFILER v{} (Rust Native Architecture)             ", env!("CARGO_PKG_VERSION"));
     println!("   Universal Process-Level Energy & Code Quality Framework      ");
     println!("================================================================");
 }

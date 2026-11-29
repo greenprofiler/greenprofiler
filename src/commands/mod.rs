@@ -32,7 +32,9 @@ pub fn dispatch(args: &[String]) {
         "run" => execute_run(&args[2..]),
         "simulate" | "simulasi" | "sim" => simulate::execute(parse_flags(&args[2..])),
         "ui" => open_reports(),
-        "version" | "-v" | "--version" => println!("Green Profiler v1.9.0"),
+        "version" | "-v" | "--version" => {
+            println!("Green Profiler v{}", env!("CARGO_PKG_VERSION"))
+        }
         "help" | "-h" | "--help" => print_help(),
         other => {
             println!("[GreenProfiler] Perintah tidak dikenal: '{}'", other);
