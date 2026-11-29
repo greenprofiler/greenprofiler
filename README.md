@@ -35,6 +35,7 @@ Green Profiler is engineered with a strict **Zero-Dependency Runtime** philosoph
 9. **Endpoint-Aggregated Metrics:** Consolidates multiple benchmark iterations into single-row averages per endpoint, preventing repetitive, bloated reports.
 10. **Dual CLI Commands:** Supports both canonical `greenprofiler` and ergonomic short alias `gp`.
 11. **Filtering & Custom Outputs:** Supports `--filter` and `--exclude` flags for targeted endpoint and file analysis, along with `--output` for side-by-side comparative benchmarking.
+12. **Green Framework Benchmark & Migration Advisor (Amdahl's Law):** Automatically decomposes project complexity into *Framework Overhead* vs *Intrinsic Business Logic* and projects energy, CPU, and concurrent user capacity across **Laravel**, **Laravel Octane**, **Phalcon PHP**, **Yaf**, **Go/Rust**, **Next.js**, **React.js SPA**, **Svelte/SolidJS**, and **CrootJS** (`croot.js.org`) using open TechEmpower Round 22 and Krausest JS Benchmark coefficients.
 
 ---
 
