@@ -3,6 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::fs;
+use std::path::Path;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FrameworkProjection {
@@ -66,16 +68,30 @@ impl FrameworkAdvisor {
         let logic_share = (0.25 + (avg_ccn / 45.0).min(0.45)).clamp(0.25, 0.70);
         let fw_share = 1.0 - logic_share;
 
-        let (detected_be, detected_fe) = detect_stack_names(audit_data);
+        let (detected_be, detected_fe) = detect_stack_signatures(audit_data);
 
-        // Koefisien referensi: TechEmpower Web Framework Benchmark Round 22 & Laravel Octane Benchmark
+        // Koefisien referensi komprehensif: TechEmpower Round 22 & Framework Benchmarks
         let backend_specs: Vec<(&str, &str, f64, f64, &str)> = vec![
             (
-                "Laravel (PHP Userland)",
+                "Laravel (PHP-FPM)",
                 "PHP-FPM / Zend VM (Cold Bootstrap)",
                 1.0,
                 1.0,
-                "Baseline penuh fitur MVC/Eloquent; memiliki bootstrap tax tertinggi per request.",
+                "Baseline MVC/Eloquent; memiliki bootstrap tax tertinggi per request.",
+            ),
+            (
+                "Node.js (Express / Fastify)",
+                "V8 Event Loop / Async I/O",
+                2.1,
+                1.0,
+                "Single-threaded asynchronous I/O; efisien untuk I/O bound namun terikat V8 CPU bound.",
+            ),
+            (
+                "Python (FastAPI / Uvicorn)",
+                "ASGI / Starlette + uvloop",
+                2.2,
+                1.0,
+                "High-performance modern Python async runtime; ringkas dengan validasi Pydantic.",
             ),
             (
                 "Laravel Octane (FrankenPHP / Swoole)",
@@ -173,9 +189,13 @@ impl FrameworkAdvisor {
                 fw_share * 100.0,
                 logic_share * 100.0
             ),
-            "Jalur Cepat PHP (Tanpa Rewrite): Aktifkan Laravel Octane (FrankenPHP) + kompilasi fungsi hot-loop ke Native PHP Extension (ext-php-rs).".to_string(),
-            "Migrasi Green Ekosistem PHP: Gunakan Phalcon PHP (full MVC/ORM di C) atau Yaf (micro-API di C) untuk memangkas framework bootstrap tax hingga 60%-82%.".to_string(),
-            "Migrasi Green Frontend: Untuk modul portal/formulir yang tidak membutuhkan SSR publik, pertimbangkan CrootJS (https://croot.js.org/) atau React SPA untuk mengeliminasi beban Node.js SSR & Virtual DOM.".to_string(),
+            format!(
+                "Stack Terdeteksi: Backend '{}' | Frontend '{}'. Baseline perbandingan dihitung presisi terhadap stack aktual proyek.",
+                detected_be, detected_fe
+            ),
+            "Jalur Cepat Tanpa Rewrite: Aktifkan runtime in-memory persistent worker (Octane/FrankenPHP untuk PHP, atau Fastify/uWebSockets untuk Node) guna memangkas cold-bootstrap tax.".to_string(),
+            "Migrasi Komputasi Berat: Untuk endpoint bottleneck komputasi, kompilasi fungsi hot-loop ke Native Extension (ext-php-rs / C++ N-API) atau offload ke Go/Rust microservice.".to_string(),
+            "Migrasi Green Frontend: Untuk modul dashboard non-SEO, gunakan CrootJS (https://croot.js.org/) atau React SPA untuk mengeliminasi beban Node.js SSR & Virtual DOM di server.".to_string(),
         ];
 
         FrameworkComparisonReport {
@@ -225,9 +245,7 @@ fn build_projections(
             let burst_1k_j = 1000.0 * rpu * proj_e;
             let monthly_kwh_1k = ((burst_1k_j * windows_per_day) / 3_600_000.0) * 30.0;
 
-            let is_current = name
-                .to_lowercase()
-                .contains(&detected_current.to_lowercase());
+            let is_current = is_matching_stack(name, detected_current);
 
             FrameworkProjection {
                 layer: layer.to_string(),
@@ -246,26 +264,120 @@ fn build_projections(
         .collect()
 }
 
-fn detect_stack_names(audit_data: &Value) -> (String, String) {
-    let langs = audit_data["overview"]["language_breakdown"]
-        .as_array()
-        .or_else(|| audit_data["code_quality"]["overview"]["language_breakdown"].as_array());
-    let mut has_php = false;
-    let mut has_ts = false;
-    if let Some(arr) = langs {
-        for item in arr {
-            let l = item["language"].as_str().unwrap_or("");
-            if l == "php" {
-                has_php = true;
-            }
-            if l == "typescript" || l == "javascript" {
-                has_ts = true;
+fn is_matching_stack(spec_name: &str, detected: &str) -> bool {
+    let s = spec_name.to_lowercase();
+    let d = detected.to_lowercase();
+    if d.is_empty() || d == "none" || d == "unknown" {
+        return false;
+    }
+    s.contains(&d) || d.contains(&s)
+}
+
+/// Deteksi stack berbasis manifest nyata di filesystem (composer, package.json, go.mod, Cargo.toml, requirements)
+/// dan breakdown bahasa dari analisis statis kode.
+fn detect_stack_signatures(audit_data: &Value) -> (String, String) {
+    // 1. Cek marker manifest di root atau subdirektori 1 level (monorepo)
+    let candidates = vec![Path::new(".").to_path_buf()];
+    let mut search_dirs = candidates;
+    if let Ok(entries) = fs::read_dir(".") {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                let name = p.file_name().unwrap_or_default().to_string_lossy();
+                if !name.starts_with('.') && name != "node_modules" && name != "vendor" && name != "target" {
+                    search_dirs.push(p);
+                }
             }
         }
     }
-    let be = if has_php { "Laravel" } else { "Go" };
-    let fe = if has_ts { "Next.js" } else { "React.js" };
-    (be.to_string(), fe.to_string())
+
+    let mut has_composer = false;
+    let mut has_go_mod = false;
+    let mut has_cargo = false;
+    let mut has_python = false;
+    let mut has_next = false;
+    let mut has_package_json = false;
+    let mut node_framework = String::new();
+
+    for dir in &search_dirs {
+        if dir.join("composer.json").exists() || dir.join("artisan").exists() {
+            has_composer = true;
+        }
+        if dir.join("go.mod").exists() {
+            has_go_mod = true;
+        }
+        if dir.join("Cargo.toml").exists() && !dir.join("src/main.rs").exists() {
+            // Hindari mendeteksi profiler itu sendiri jika dijalankan di dev dir
+            has_cargo = true;
+        }
+        if dir.join("requirements.txt").exists() || dir.join("pyproject.toml").exists() || dir.join("manage.py").exists() {
+            has_python = true;
+        }
+
+        let pkg = dir.join("package.json");
+        if pkg.exists() {
+            has_package_json = true;
+            if let Ok(content) = fs::read_to_string(&pkg) {
+                let low = content.to_lowercase();
+                if low.contains("\"next\"") || dir.join("next.config.js").exists() || dir.join("next.config.mjs").exists() || dir.join("next.config.ts").exists() {
+                    has_next = true;
+                } else if low.contains("\"express\"") || low.contains("\"fastify\"") || low.contains("\"@nestjs\"") {
+                    node_framework = "Node.js (Express / Fastify)".to_string();
+                }
+            }
+        }
+    }
+
+    // 2. Evaluasi bahasa dari laporan statis
+    let langs = audit_data["overview"]["language_breakdown"]
+        .as_array()
+        .or_else(|| audit_data["code_quality"]["overview"]["language_breakdown"].as_array());
+
+    let mut has_php_lang = false;
+    let mut has_ts_lang = false;
+    let mut has_go_lang = false;
+    let mut has_py_lang = false;
+    let mut has_rust_lang = false;
+
+    if let Some(arr) = langs {
+        for item in arr {
+            let l = item["language"].as_str().unwrap_or("").to_lowercase();
+            if l == "php" { has_php_lang = true; }
+            if l == "typescript" || l == "javascript" { has_ts_lang = true; }
+            if l == "go" { has_go_lang = true; }
+            if l == "python" { has_py_lang = true; }
+            if l == "rust" { has_rust_lang = true; }
+        }
+    }
+
+    // 3. Tentukan Backend secara deterministik (BUKAN fallback asal Go)
+    let be = if has_composer || has_php_lang {
+        "Laravel".to_string()
+    } else if has_go_mod || has_go_lang {
+        "Go".to_string()
+    } else if has_cargo || has_rust_lang {
+        "Rust".to_string()
+    } else if has_python || has_py_lang {
+        "Python".to_string()
+    } else if !node_framework.is_empty() {
+        node_framework
+    } else if has_next || (has_package_json && has_ts_lang && !has_php_lang) {
+        // Project fullstack Next.js / Node.js
+        "Node.js".to_string()
+    } else {
+        "Custom".to_string()
+    };
+
+    // 4. Tentukan Frontend
+    let fe = if has_next || (has_package_json && has_ts_lang) {
+        "Next.js".to_string()
+    } else if has_ts_lang {
+        "React.js".to_string()
+    } else {
+        "CrootJS".to_string()
+    };
+
+    (be, fe)
 }
 
 fn round1(v: f64) -> f64 {
