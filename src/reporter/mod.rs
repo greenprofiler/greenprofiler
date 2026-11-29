@@ -1,7 +1,7 @@
 //! HTML and JSON report generation.
 //!
 //! Templates live in `templates/*.html` so presentation markup stays out of
-//! Rust source files. Rendering helpers are shared by all report types.
+//! Rust source files. Rendering helpers are shared by both report types.
 
 pub mod badges;
 pub mod energy;
@@ -51,6 +51,7 @@ impl ReportGenerator {
 
     pub fn open_in_browser<P: AsRef<Path>>(path: P) {
         let p = path.as_ref();
+        let path_str = p.to_string_lossy();
         let path_str = p.to_string_lossy().into_owned();
         #[cfg(target_os = "windows")]
         {

@@ -278,3 +278,97 @@ pub fn format_multi_user_simulation_section(sim: &Value) -> String {
         </script>"#
     )
 }
+
+pub fn format_framework_comparison_section(fw_data: &Value) -> String {
+    if fw_data.is_null() || !fw_data["backend_comparisons"].is_array() {
+        return String::new();
+    }
+
+    let fw_pct = number(fw_data, "framework_tax_share_pct");
+    let logic_pct = number(fw_data, "app_logic_share_pct");
+    let methodology = text(fw_data, "methodology");
+
+    let build_rows = |arr: &Vec<Value>| -> String {
+        let mut out = String::new();
+        for item in arr {
+            let is_cur = item["is_current"].as_bool().unwrap_or(false);
+            let badge = if is_cur {
+                r#" <span style="background:#e2e8f0;color:#334155;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">SAAT INI</span>"#
+            } else {
+                ""
+            };
+            let saving = number(item, "energy_saving_pct");
+            let saving_str = if is_cur {
+                "Baseline (0%)".to_string()
+            } else {
+                format!("-{:.1}%", saving)
+            };
+            let saving_color = if saving >= 40.0 { "#059669" } else if saving > 0.0 { "#2563eb" } else { "#64748b" };
+
+            out.push_str(&format!(
+                r#"<tr>
+                    <td><strong>{}</strong>{}<br><span style="font-size:11px;color:#64748b;">{}</span></td>
+                    <td style="text-align:right;">{:.4} J</td>
+                    <td style="text-align:right;">{:.2} ms</td>
+                    <td style="text-align:right;font-weight:700;color:{};">{}</td>
+                    <td style="text-align:right;font-weight:600;">~{} user</td>
+                    <td style="text-align:right;">{:.3} kWh</td>
+                    <td style="font-size:12px;">{}</td>
+                </tr>"#,
+                text(item, "framework_name"),
+                badge,
+                text(item, "runtime_model"),
+                number(item, "projected_energy_j_per_req"),
+                number(item, "projected_cpu_ms_per_req"),
+                saving_color,
+                saving_str,
+                integer(item, "projected_max_users_80pct"),
+                number(item, "projected_monthly_kwh_1k_users"),
+                text(item, "recommendation_note")
+            ));
+        }
+        out
+    };
+
+    let be_rows = fw_data["backend_comparisons"].as_array().map(build_rows).unwrap_or_default();
+    let fe_rows = fw_data["frontend_comparisons"].as_array().map(build_rows).unwrap_or_default();
+
+    format!(
+        r#"<div class="section-title" style="border-left-color:#10b981;">⚖️ Green Framework Benchmark &amp; Migration Advisor (Hukum Amdahl)</div>
+        <div class="desc-box" style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;">
+            <h3 style="color:#14532d;">📐 Proyeksi Efisiensi Lintas Framework ({})</h3>
+            <p style="margin:0;">Berdasarkan dekomposisi kompleksitas kode aktual: <strong>{:.1}%</strong> beban berasal dari <em>Framework Overhead</em> dan <strong>{:.1}%</strong> dari <em>Logika Bisnis Intrinsik</em>. Rumus: <code>E_baru = E_base × ((f_fw / S_fw) + (f_logic / S_logic))</code>.</p>
+        </div>
+        <h4 style="margin:14px 0 6px 0;color:#0f172a;">A. Perbandingan Ekosistem Backend (API &amp; Server Runtime)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22%;">Framework / Runtime</th>
+                    <th style="width:10%;text-align:right;">Energi/Req</th>
+                    <th style="width:10%;text-align:right;">CPU/Req</th>
+                    <th style="width:11%;text-align:right;">Hemat</th>
+                    <th style="width:12%;text-align:right;">Kapasitas Aman</th>
+                    <th style="width:11%;text-align:right;">kWh/bln (1k)</th>
+                    <th style="width:24%;">💡 Rekomendasi Migrasi</th>
+                </tr>
+            </thead>
+            <tbody>{}</tbody>
+        </table>
+        <h4 style="margin:20px 0 6px 0;color:#0f172a;">B. Perbandingan Ekosistem Frontend (UI &amp; Client Bundle)</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:22%;">Framework / Runtime</th>
+                    <th style="width:10%;text-align:right;">Energi/Req</th>
+                    <th style="width:10%;text-align:right;">CPU/Req</th>
+                    <th style="width:11%;text-align:right;">Hemat</th>
+                    <th style="width:12%;text-align:right;">Kapasitas Aman</th>
+                    <th style="width:11%;text-align:right;">kWh/bln (1k)</th>
+                    <th style="width:24%;">💡 Rekomendasi Migrasi</th>
+                </tr>
+            </thead>
+            <tbody>{}</tbody>
+        </table>"#,
+        methodology, fw_pct, logic_pct, be_rows, fe_rows
+    )
+}

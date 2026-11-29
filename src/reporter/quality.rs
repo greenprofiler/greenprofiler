@@ -1,7 +1,10 @@
 //! Static code-quality report (CCN, MI, NCLOC, code smells, PHP ext candidates, simulation).
 
 use super::render;
-use super::simulation::{format_multi_user_simulation_section, format_php_ext_candidates_section};
+use super::simulation::{
+    format_framework_comparison_section, format_multi_user_simulation_section,
+    format_php_ext_candidates_section,
+};
 use super::LOGO_BASE64;
 use serde_json::Value;
 use std::fs;
@@ -50,7 +53,11 @@ pub fn generate(report_data: &Value, path: &Path) -> std::io::Result<()> {
             ),
             (
                 "SIMULATION_SECTION",
-                format_multi_user_simulation_section(&report_data["multi_user_simulation"]),
+                format!(
+                    "{}\n{}",
+                    format_multi_user_simulation_section(&report_data["multi_user_simulation"]),
+                    format_framework_comparison_section(&report_data["framework_comparison"])
+                ),
             ),
         ],
     );

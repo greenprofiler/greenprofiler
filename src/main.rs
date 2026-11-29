@@ -8,6 +8,7 @@ pub mod commands;
 pub mod correlator;
 pub mod detector;
 pub mod engine;
+pub mod framework_advisor;
 pub mod php_auditor;
 pub mod reporter;
 pub mod simulator;

@@ -2,6 +2,7 @@
 
 use crate::analyzer::CodeQualityReport;
 use crate::cli::{resolve_report_paths, CliFlags};
+use crate::framework_advisor::FrameworkAdvisor;
 use crate::reporter::ReportGenerator;
 use crate::simulator::{AuditSimulator, SimulationParams};
 use serde_json::json;
@@ -102,7 +103,10 @@ pub fn write_reports(report: &CodeQualityReport, flags: &CliFlags) -> String {
         sim_params.concurrency_window_sec = flags.window_sec;
     }
     let sim_report = AuditSimulator::simulate(&json_val, &sim_params);
-    json_val["multi_user_simulation"] = json!(sim_report);
+    let sim_val = json!(sim_report);
+    let fw_report = FrameworkAdvisor::analyze(&json_val, &sim_val);
+    json_val["multi_user_simulation"] = sim_val;
+    json_val["framework_comparison"] = json!(fw_report);
 
     let _ = ReportGenerator::save_json(&json_val, &json_path);
     let _ = ReportGenerator::generate_code_quality_html(&json_val, &html_path);
