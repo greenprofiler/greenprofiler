@@ -12,7 +12,10 @@ pub fn collect_code_files(dir: &Path, ignore: &[&str], out: &mut Vec<PathBuf>) {
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().to_string();
 
-        if ignore.contains(&name.as_str()) || name.starts_with('.') {
+        if ignore.contains(&name.as_str())
+            || name.starts_with('.')
+            || matches!(name.as_str(), "Pods" | "DerivedData")
+        {
             continue;
         }
 
@@ -32,6 +35,10 @@ pub fn detect_language(ext: &str) -> Option<&'static str> {
         "py" => Some("python"),
         "go" => Some("go"),
         "rs" => Some("rust"),
+        "dart" => Some("dart"),
+        "kt" | "kts" => Some("kotlin"),
+        "java" => Some("java"),
+        "swift" => Some("swift"),
         _ => None,
     }
 }

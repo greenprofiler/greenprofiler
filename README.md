@@ -10,9 +10,9 @@
 [![Engine: Rust](https://img.shields.io/badge/Engine-Rust%20Native%201.75+-F74C00.svg?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Runtime: Standalone](https://img.shields.io/badge/Runtime-Zero%20Dependency-10b981.svg)]()
 [![Website](https://img.shields.io/badge/Website-greenprofiler.github.io-10b981.svg)](https://greenprofiler.github.io)
-[![Version](https://img.shields.io/badge/Version-1.9.1-blue.svg)](https://github.com/greenprofiler/greenprofiler/releases)
+[![Version](https://img.shields.io/badge/Version-1.9.2-blue.svg)](https://github.com/greenprofiler/greenprofiler/releases)
 
-Green Profiler v1.9.1 is an advanced, high-performance auditing framework for software energy efficiency (*Green Software Engineering*), static architectural quality analysis, and runtime environment efficiency. Built in **Pure Native Rust**, it isolates CPU kernel execution time from I/O and network wait bias, delivering deterministic computational metrics without requiring any external interpreter or runtime dependency.
+Green Profiler v1.9.2 is an advanced, high-performance auditing framework for software energy efficiency (*Green Software Engineering*), static architectural quality analysis, and runtime environment efficiency. Built in **Pure Native Rust**, it isolates CPU kernel execution time from I/O and network wait bias, delivering deterministic computational metrics without requiring any external interpreter or runtime dependency.
 
 🌐 **Official Website & Installation Guide**: [https://greenprofiler.github.io](https://greenprofiler.github.io)
 
@@ -29,7 +29,7 @@ Green Profiler is engineered with a strict **Zero-Dependency Runtime** philosoph
 3. **Static Code Quality Inspection:** Evaluates Cyclomatic Complexity (CCN), Maintainability Index (MI), Non-Comment Lines of Code (NCLOC), and flags architectural code smells (*God Class*, *Fat Controller*, *Deep Nesting*).
 4. **PHP Runtime & Green Extension Auditing:** Audits availability of critical PHP extensions (MySQL, OpenSSL, cURL), energy-saving CPU cycle accelerators (*Zend OPcache*, *JIT Compiler*), and alerts against energy-expensive profilers (*Xdebug*).
 5. **Monorepo & Multi-Service Support:** Discovers and benchmarks complex fullstack monorepos (e.g., Next.js frontend + Laravel backend) simultaneously.
-6. **Language-Agnostic External Profiling:** Runs outside the target application process. Natively benchmarks **Node.js** (Next.js, Express, NestJS), **PHP** (Laravel, Lumen), **Python** (FastAPI, Flask, Django), **Go** (Gin, Chi, net/http), and **Rust** (Actix, Axum).
+6. **Language-Agnostic Web & Mobile Dev Profiling:** Runs outside the target application process. Natively analyzes & benchmarks **Web** (**Node.js**/Next.js/Express/NestJS, **PHP**/Laravel, **Python**/FastAPI/Flask/Django, **Go**, **Rust**) and **Mobile Dev** (**Flutter/Dart**, **React Native/Expo**, **Ionic/Capacitor**, **Android Kotlin/Java**, **iOS Swift**).
 7. **Comprehensive HTML Reports:** Generates polished, responsive dashboard reports with embedded offline assets, dynamic threshold badges, runtime recommendations, and technical parameters.
 8. **Automated Cross-Language Route Discovery:** Scans source code routes automatically across route groups, nested handlers, and file-based routers. Parameterized routes are gracefully skipped during initial benchmark suites to prevent HTTP 404 false positives.
 9. **Endpoint-Aggregated Metrics:** Consolidates multiple benchmark iterations into single-row averages per endpoint, preventing repetitive, bloated reports.

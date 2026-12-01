@@ -53,7 +53,7 @@ pub fn max_ncloc_for_extension(ext: &str, strict: bool) -> usize {
         return 300;
     }
     match ext {
-        "tsx" | "jsx" | "vue" | "svelte" => 450,
+        "tsx" | "jsx" | "vue" | "svelte" | "dart" => 450,
         _ => 300,
     }
 }

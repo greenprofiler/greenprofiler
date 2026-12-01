@@ -297,6 +297,11 @@ fn detect_stack_signatures(audit_data: &Value) -> (String, String) {
     let mut has_python = false;
     let mut has_next = false;
     let mut has_package_json = false;
+    let mut has_flutter = false;
+    let mut has_react_native = false;
+    let mut has_ionic = false;
+    let mut has_android_native = false;
+    let mut has_ios_native = false;
     let mut node_framework = String::new();
 
     for dir in &search_dirs {
@@ -313,13 +318,26 @@ fn detect_stack_signatures(audit_data: &Value) -> (String, String) {
         if dir.join("requirements.txt").exists() || dir.join("pyproject.toml").exists() || dir.join("manage.py").exists() {
             has_python = true;
         }
+        if dir.join("pubspec.yaml").exists() {
+            has_flutter = true;
+        }
+        if dir.join("build.gradle").exists() || dir.join("build.gradle.kts").exists() || dir.join("AndroidManifest.xml").exists() {
+            has_android_native = true;
+        }
+        if dir.join("Package.swift").exists() {
+            has_ios_native = true;
+        }
 
         let pkg = dir.join("package.json");
         if pkg.exists() {
             has_package_json = true;
             if let Ok(content) = fs::read_to_string(&pkg) {
                 let low = content.to_lowercase();
-                if low.contains("\"next\"") || dir.join("next.config.js").exists() || dir.join("next.config.mjs").exists() || dir.join("next.config.ts").exists() {
+                if low.contains("\"react-native\"") || low.contains("\"expo\"") {
+                    has_react_native = true;
+                } else if low.contains("\"@ionic/") || low.contains("\"@capacitor/") {
+                    has_ionic = true;
+                } else if low.contains("\"next\"") || dir.join("next.config.js").exists() || dir.join("next.config.mjs").exists() || dir.join("next.config.ts").exists() {
                     has_next = true;
                 } else if low.contains("\"express\"") || low.contains("\"fastify\"") || low.contains("\"@nestjs\"") {
                     node_framework = "Node.js (Express / Fastify)".to_string();
@@ -368,8 +386,18 @@ fn detect_stack_signatures(audit_data: &Value) -> (String, String) {
         "Custom".to_string()
     };
 
-    // 4. Tentukan Frontend
-    let fe = if has_next || (has_package_json && has_ts_lang) {
+    // 4. Tentukan Frontend / Mobile Client
+    let fe = if has_flutter {
+        "Flutter (Dart)".to_string()
+    } else if has_react_native {
+        "React Native (Expo / Hermes)".to_string()
+    } else if has_ionic {
+        "Ionic / Capacitor".to_string()
+    } else if has_android_native {
+        "Android Native (Kotlin/Java)".to_string()
+    } else if has_ios_native {
+        "iOS Native (Swift)".to_string()
+    } else if has_next || (has_package_json && has_ts_lang) {
         "Next.js".to_string()
     } else if has_ts_lang {
         "React.js".to_string()
