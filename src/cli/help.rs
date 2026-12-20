@@ -58,6 +58,7 @@ pub fn print_help() {
     println!("                        Simulasi dampak banyak user (energi, CO2, latensi P95, kapasitas)");
     println!("                        menggunakan hasil audit yang sudah ada");
     println!("  ui                    Buka laporan HTML terbaru di peramban web");
+    println!("  update [--check]      Periksa dan unduh pembaruan Green Profiler versi terbaru");
     println!("  version               Tampilkan versi Green Profiler");
     println!("  help                  Tampilkan panduan bantuan ini\n");
     println!("Mode Standar Kualitas:");

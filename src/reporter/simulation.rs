@@ -17,6 +17,7 @@ pub fn generate(sim_data: &Value, path: &Path) -> std::io::Result<()> {
         TEMPLATE,
         &[
             ("LOGO", LOGO_BASE64.to_string()),
+            ("VERSION", env!("CARGO_PKG_VERSION").to_string()),
             ("PROJECT_NAME", text(sim_data, "project_name").to_string()),
             ("SOURCE_MODE", text(sim_data, "source_mode").to_string()),
             (

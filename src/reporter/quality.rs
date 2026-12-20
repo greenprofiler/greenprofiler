@@ -21,6 +21,7 @@ pub fn generate(report_data: &Value, path: &Path) -> std::io::Result<()> {
         TEMPLATE,
         &[
             ("LOGO", LOGO_BASE64.to_string()),
+            ("VERSION", env!("CARGO_PKG_VERSION").to_string()),
             ("TOTAL_FILES", render::integer(overview, "total_files").to_string()),
             ("TOTAL_NCLOC", render::integer(overview, "total_ncloc").to_string()),
             (

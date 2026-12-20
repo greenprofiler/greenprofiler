@@ -7,6 +7,7 @@ mod init;
 mod routes;
 pub mod run;
 mod simulate;
+mod update;
 
 use crate::cli::{parse_flags, print_help};
 use crate::reporter::ReportGenerator;
@@ -32,6 +33,10 @@ pub fn dispatch(args: &[String]) {
         "run" => execute_run(&args[2..]),
         "simulate" | "simulasi" | "sim" => simulate::execute(parse_flags(&args[2..])),
         "ui" => open_reports(),
+        "update" | "upgrade" => {
+            let check_only = args[2..].iter().any(|a| a == "--check" || a == "-c");
+            update::execute(check_only);
+        }
         "version" | "-v" | "--version" => {
             println!("Green Profiler v{}", env!("CARGO_PKG_VERSION"))
         }

@@ -27,6 +27,7 @@ pub fn generate<P: AsRef<Path>>(data: &Value, path: P) -> std::io::Result<()> {
 
     let vars = [
         ("LOGO", LOGO_BASE64.to_string()),
+        ("VERSION", env!("CARGO_PKG_VERSION").to_string()),
         ("PROJECT_NAME", text(meta, "project_name").to_string()),
         ("TIMESTAMP", text(meta, "timestamp").to_string()),
         ("RUNTIME", text(meta, "runtime").to_uppercase()),

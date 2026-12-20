@@ -10,9 +10,9 @@
 [![Engine: Rust](https://img.shields.io/badge/Engine-Rust%20Native%201.75+-F74C00.svg?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Runtime: Standalone](https://img.shields.io/badge/Runtime-Zero%20Dependency-10b981.svg)]()
 [![Website](https://img.shields.io/badge/Website-greenprofiler.github.io-10b981.svg)](https://greenprofiler.github.io)
-[![Version](https://img.shields.io/badge/Version-1.9.2-blue.svg)](https://github.com/greenprofiler/greenprofiler/releases)
+[![Version](https://img.shields.io/badge/Version-1.9.3-blue.svg)](https://github.com/greenprofiler/greenprofiler/releases)
 
-Green Profiler v1.9.2 is a high-performance auditing framework for software energy efficiency (*Green Software Engineering*), calibrated static architectural quality analysis, and runtime capacity modeling. Built in **Pure Native Rust**, it isolates active CPU kernel execution time from network and database I/O wait distortions, delivering deterministic, process-level computational metrics without requiring any external interpreter or runtime dependency.
+Green Profiler v1.9.3 is a high-performance auditing framework for software energy efficiency (_Green Software Engineering_), calibrated static architectural quality analysis, and runtime capacity modeling. Built in **Pure Native Rust**, it isolates active CPU kernel execution time from network and database I/O wait distortions, delivering deterministic, process-level computational metrics without requiring any external interpreter or runtime dependency.
 
 🌐 **Official Website & Installation Guide**: [https://greenprofiler.github.io](https://greenprofiler.github.io)
 
@@ -26,10 +26,10 @@ Green Profiler is engineered with a strict **Zero-Dependency Runtime** philosoph
 
 1. **Zero-Overhead Rust Native Engine:** Compiles directly to native machine code without a Garbage Collector, keeping profiler CPU overhead minimal ($< 0.5\%$) and scanning $> 1,200$ source files in under 5 seconds.
 2. **Process-Level I/O Wait Isolation:** Estimates compute energy strictly from active CPU kernel time ($t_{\text{active}} = t_{\text{user}} + t_{\text{system}}$) per target server PID via Windows NT Kernel APIs (`GetProcessTimes`) and Linux `/proc/[PID]/stat`, minimizing distortions caused by network latency or database I/O wait queues.
-3. **Calibrated Static Code Quality Inspection:** Evaluates Cyclomatic Complexity (CCN), calibrated 4-tier Maintainability Index (MI Grade A–D), Non-Comment Lines of Code (NCLOC) with adaptive back-end/UI thresholds (plus `--strict` uniform mode), and architectural code smells (*Fat Controller / Large Class* and pure control-flow *Deep Nesting*).
-4. **PHP Runtime Auditing & Native Extension Candidate Detector:** Audits critical PHP extensions (MySQL, OpenSSL, cURL), CPU cycle accelerators (*Zend OPcache*, *PHP JIT Compiler*), and energy-heavy debuggers (*Xdebug*). Automatically detects duplicated or loop-invoked PHP hot-loop functions, ranks them by **Offload Score**, and recommends selective compilation to Native PHP Extensions (`ext-php-rs`, C Zend API, or Zephir) with modeled CPU cycle savings of 30%–75%.
+3. **Calibrated Static Code Quality Inspection:** Evaluates Cyclomatic Complexity (CCN), calibrated 4-tier Maintainability Index (MI Grade A–D), Non-Comment Lines of Code (NCLOC) with adaptive back-end/UI thresholds (plus `--strict` uniform mode), and architectural code smells (_Fat Controller / Large Class_ and pure control-flow _Deep Nesting_).
+4. **PHP Runtime Auditing & Native Extension Candidate Detector:** Audits critical PHP extensions (MySQL, OpenSSL, cURL), CPU cycle accelerators (_Zend OPcache_, _PHP JIT Compiler_), and energy-heavy debuggers (_Xdebug_). Automatically detects duplicated or loop-invoked PHP hot-loop functions, ranks them by **Offload Score**, and recommends selective compilation to Native PHP Extensions (`ext-php-rs`, C Zend API, or Zephir) with modeled CPU cycle savings of 30%–75%.
 5. **Multi-User Capacity & Energy Simulator:** Projects server behavior across concurrency tiers (`100` to `50,000` concurrent users, plus custom `--users N`), estimating CPU utilization (%), P95 latency (with M/M/c queuing penalties as load approaches saturation), required vCPU cores (sized for 75% target utilization), safe 80% capacity ceiling, monthly electricity usage (kWh & IDR), and carbon footprint ($\text{kgCO}_2\text{e}$).
-6. **Green Framework Benchmark & Migration Advisor (Amdahl's Law):** Decomposes project complexity into *Framework Overhead* ($f_{\text{fw}}$) vs. *Intrinsic Business Logic* ($f_{\text{logic}}$) using average CCN and projects energy, CPU, and safe concurrent user capacity across **Laravel (PHP-FPM)**, **Node.js (Express/Fastify)**, **Python (FastAPI/Uvicorn)**, **Laravel Octane (FrankenPHP/Swoole)**, **Phalcon PHP**, **Yaf**, **Go (Fiber/Gin) / Rust (Axum)**, **Next.js (App Router SSR)**, **React.js (Pure SPA/Vite)**, **Svelte/SolidJS**, and **CrootJS** (`croot.js.org`) using TechEmpower Round 22 and Krausest JS Benchmark reference coefficients.
+6. **Green Framework Benchmark & Migration Advisor (Amdahl's Law):** Decomposes project complexity into _Framework Overhead_ ($f_{\text{fw}}$) vs. _Intrinsic Business Logic_ ($f_{\text{logic}}$) using average CCN and projects energy, CPU, and safe concurrent user capacity across **Laravel (PHP-FPM)**, **Node.js (Express/Fastify)**, **Python (FastAPI/Uvicorn)**, **Laravel Octane (FrankenPHP/Swoole)**, **Phalcon PHP**, **Yaf**, **Go (Fiber/Gin) / Rust (Axum)**, **Next.js (App Router SSR)**, **React.js (Pure SPA/Vite)**, **Svelte/SolidJS**, and **CrootJS** (`croot.js.org`) using TechEmpower Round 22 and Krausest JS Benchmark reference coefficients.
 7. **Monorepo & Multi-Service Support:** Discovers and benchmarks decoupled full-stack monorepos (e.g., Next.js front-end + Laravel back-end) simultaneously via `services` and `source_dirs`.
 8. **Language-Agnostic Web & Mobile Dev Profiling:** Runs outside the target application process. Natively analyzes & benchmarks **Web** (**Node.js**/Next.js/Express/NestJS, **PHP**/Laravel, **Python**/FastAPI/Flask/Django, **Go**, **Rust**) and **Mobile Dev** (**Flutter/Dart**, **React Native/Expo**, **Ionic/Capacitor**, **Android Kotlin/Java**, **iOS Swift**).
 9. **Offline-First & NDA-Safe Reporting:** Generates self-contained HTML dashboards and structured JSON reports with embedded offline assets and zero external telemetry, keeping proprietary source code and credentials local.
@@ -67,7 +67,8 @@ curl -fsSL https://greenprofiler.github.io/install/install.sh | bash
 Once installed, both `greenprofiler` and `gp` are available globally across **PowerShell, CMD, bash, zsh, and fish**:
 
 ```bash
-gp version        # Green Profiler v1.9.2
+gp version        # Green Profiler v1.9.3
+gp update         # Check & install the latest version automatically
 gp init           # Discover routes & generate greenprofiler.json
 gp run            # Energy profiling, code quality & multi-user simulation
 gp analyze        # Calibrated static analysis, PHP offload & framework advisor
@@ -82,17 +83,18 @@ gp simulate --users 2500 --cores 8
 
 Both `greenprofiler` and `gp` accept identical flags and subcommands:
 
-| Command | Alias | Arguments & Flags | Description |
-| :--- | :--- | :--- | :--- |
-| `greenprofiler init` | `gp init` | `[--force] [--filter K] [--exclude K]` | Generate `greenprofiler.json` configuration with automatic route discovery |
-| `greenprofiler run` | `gp run` | `[config.json] [--strict] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--filter K] [--exclude K] [--output file]` | Run process-level energy profiling, static code quality analysis & multi-user simulation |
-| `greenprofiler analyze` | `gp analyze` | `[config.json \| dir] [--strict] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--filter K] [--exclude K] [--output file]` | Run calibrated static code quality analysis, PHP Extension candidate detection, multi-user projection & Amdahl framework advisor |
-| `greenprofiler simulate` | `gp simulate` (`sim`, `simulasi`) | `[report.json] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--output file]` | Simulate multi-user concurrency load (100–50,000+ users), CPU saturation, P95 latency, monthly kWh & $\text{CO}_2\text{e}$ from an existing audit report |
-| `greenprofiler routes` | `gp routes` | `[dir] [--limit N] [--filter K] [--exclude K]` | Discover and list valid application routes from source code |
-| `greenprofiler detect` | `gp detect` | `[language]` | Detect active application server processes, PIDs, and bound ports |
-| `greenprofiler ui` | `gp ui` | - | Open the latest HTML report (`greenprofiler_report.html`, `code_quality.html`, or `simulation_report.html`) in your default browser |
-| `greenprofiler version` | `gp version` (`-v`, `--version`) | - | Display version information |
-| `greenprofiler help` | `gp help` (`-h`, `--help`) | - | Show interactive CLI usage guide and available options |
+| Command                  | Alias                             | Arguments & Flags                                                                                                                       | Description                                                                                                                                              |
+| :----------------------- | :-------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `greenprofiler init`     | `gp init`                         | `[--force] [--filter K] [--exclude K]`                                                                                                  | Generate `greenprofiler.json` configuration with automatic route discovery                                                                               |
+| `greenprofiler run`      | `gp run`                          | `[config.json] [--strict] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--filter K] [--exclude K] [--output file]`        | Run process-level energy profiling, static code quality analysis & multi-user simulation                                                                 |
+| `greenprofiler analyze`  | `gp analyze`                      | `[config.json \| dir] [--strict] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--filter K] [--exclude K] [--output file]` | Run calibrated static code quality analysis, PHP Extension candidate detection, multi-user projection & Amdahl framework advisor                         |
+| `greenprofiler simulate` | `gp simulate` (`sim`, `simulasi`) | `[report.json] [--users N] [--rpu N] [--cores C] [--window S] [--no-open] [--output file]`                                              | Simulate multi-user concurrency load (100–50,000+ users), CPU saturation, P95 latency, monthly kWh & $\text{CO}_2\text{e}$ from an existing audit report |
+| `greenprofiler update`   | `gp update` (`upgrade`)           | `[--check]`                                                                                                                             | Check GitHub Releases for a newer version and automatically download & replace local binaries (reports if already on the latest version)                 |
+| `greenprofiler routes`   | `gp routes`                       | `[dir] [--limit N] [--filter K] [--exclude K]`                                                                                          | Discover and list valid application routes from source code                                                                                              |
+| `greenprofiler detect`   | `gp detect`                       | `[language]`                                                                                                                            | Detect active application server processes, PIDs, and bound ports                                                                                        |
+| `greenprofiler ui`       | `gp ui`                           | -                                                                                                                                       | Open the latest HTML report (`greenprofiler_report.html`, `code_quality.html`, or `simulation_report.html`) in your default browser                      |
+| `greenprofiler version`  | `gp version` (`-v`, `--version`)  | -                                                                                                                                       | Display version information                                                                                                                              |
+| `greenprofiler help`     | `gp help` (`-h`, `--help`)        | -                                                                                                                                       | Show interactive CLI usage guide and available options                                                                                                   |
 
 > **Default report outputs:** `gp run` writes `reports/greenprofiler_report.{html,json}`, `gp analyze` writes `reports/code_quality.{html,json}`, and `gp simulate` writes `reports/simulation_report.{html,json}`. Use `--output <path>` (`-o`) to save comparative snapshots to custom filenames.
 
@@ -139,16 +141,16 @@ Example configuration for a full-stack monorepo application:
 
 Generated reports evaluate codebases against calibrated engineering thresholds designed for modern full-stack frameworks:
 
-| Metric | Unit / Scale | Target / Calibrated Threshold | Technical Meaning |
-| :--- | :--- | :--- | :--- |
-| **Compute Energy ($E$)** | Joules (J) / kWh | $< 2.0\text{ J}$ per request | Estimated active CPU compute energy per process ($E = P_{\text{CPU}} \times u_{\text{cpu}} \times t_{\text{active}}$) |
-| **Active CPU Time ($t_{\text{active}}$)** | Seconds (s) | Workload-dependent | Pure user + kernel execution time ($t_{\text{user}} + t_{\text{system}}$) isolated from I/O wait |
-| **Green Efficiency Score** | 10 – 100 | $\ge 85$ (Optimal) | Clamped per-endpoint efficiency score derived from total active compute energy ($\text{clamp}(100 - 20 \cdot E,\; 10,\; 100)$) |
-| **NCLOC (Adaptive)** | Lines / File | $\le 300$ (Back-End) / $\le 450$ (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.dart` UI); uniform $\le 300$ with `--strict` | Non-Comment Lines of Code; higher UI allowance accommodates declarative templates |
-| **CCN** | Integer | 1–10 (Ideal), 11–20 (Moderate), $> 20$ (High) | McCabe Cyclomatic Complexity Number measuring independent control-flow paths |
-| **Maintainability Index (MI)** | 0 – 100 (Calibrated) | **A:** $\ge 70$ \| **B:** 55–69 \| **C:** 40–54 \| **D:** $< 40$ | SEI-derived maintainability score recalibrated into 4 tiers for sharper technical debt resolution |
-| **Control-Flow Nesting** | Depth Level | $< 4$ levels (default) / $< 3$ levels (`--strict`) | Measures pure control logic (`if`, `for`, `while`, `switch`, `match`, `try/catch`) only—nested JSX markup is not penalized |
-| **Code Smells** | Count | 0 findings | Architectural smell detections (*Fat Controller / Large Class* and *Deep Nesting*) |
+| Metric                                    | Unit / Scale         | Target / Calibrated Threshold                                                                                       | Technical Meaning                                                                                                              |
+| :---------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------- |
+| **Compute Energy ($E$)**                  | Joules (J) / kWh     | $< 2.0\text{ J}$ per request                                                                                        | Estimated active CPU compute energy per process ($E = P_{\text{CPU}} \times u_{\text{cpu}} \times t_{\text{active}}$)          |
+| **Active CPU Time ($t_{\text{active}}$)** | Seconds (s)          | Workload-dependent                                                                                                  | Pure user + kernel execution time ($t_{\text{user}} + t_{\text{system}}$) isolated from I/O wait                               |
+| **Green Efficiency Score**                | 10 – 100             | $\ge 85$ (Optimal)                                                                                                  | Clamped per-endpoint efficiency score derived from total active compute energy ($\text{clamp}(100 - 20 \cdot E,\; 10,\; 100)$) |
+| **NCLOC (Adaptive)**                      | Lines / File         | $\le 300$ (Back-End) / $\le 450$ (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.dart` UI); uniform $\le 300$ with `--strict` | Non-Comment Lines of Code; higher UI allowance accommodates declarative templates                                              |
+| **CCN**                                   | Integer              | 1–10 (Ideal), 11–20 (Moderate), $> 20$ (High)                                                                       | McCabe Cyclomatic Complexity Number measuring independent control-flow paths                                                   |
+| **Maintainability Index (MI)**            | 0 – 100 (Calibrated) | **A:** $\ge 70$ \| **B:** 55–69 \| **C:** 40–54 \| **D:** $< 40$                                                    | SEI-derived maintainability score recalibrated into 4 tiers for sharper technical debt resolution                              |
+| **Control-Flow Nesting**                  | Depth Level          | $< 4$ levels (default) / $< 3$ levels (`--strict`)                                                                  | Measures pure control logic (`if`, `for`, `while`, `switch`, `match`, `try/catch`) only—nested JSX markup is not penalized     |
+| **Code Smells**                           | Count                | 0 findings                                                                                                          | Architectural smell detections (_Fat Controller / Large Class_ and _Deep Nesting_)                                             |
 
 ---
 
@@ -164,10 +166,10 @@ $$E_{\text{dynamic}}\text{ (Joule)} = P_{\text{CPU}} \times u_{\text{cpu}} \time
 
 $$\text{Carbon Emissions (gCO}_2\text{e)} = \left(\frac{E\text{ (Joule)}}{3{,}600{,}000}\right) \times CI$$
 
-* For static-only projections (`gp analyze` / `gp simulate` from `code_quality.json`), baseline compute energy is estimated from CCN/MI complexity as $E_{\text{static}} = P_{\text{CPU}} \times t_{\text{active}}$.
-* Default calibrated processor power ($P_{\text{CPU}}$): **15.0 W** (configurable via `cpu_tdp_watts`).
-* Default simulation parameters: **10 req/user**, **60 s** concurrency window, **8 peak hours/day**, Carbon Intensity ($CI$) **850 $\text{gCO}_2\text{e/kWh}$**, and electricity tariff **Rp 1,444.70/kWh**.
-* **Power Usage Effectiveness (PUE)** is intentionally excluded because the scope is process-level CPU compute energy rather than total data-center facility energy.
+- For static-only projections (`gp analyze` / `gp simulate` from `code_quality.json`), baseline compute energy is estimated from CCN/MI complexity as $E_{\text{static}} = P_{\text{CPU}} \times t_{\text{active}}$.
+- Default calibrated processor power ($P_{\text{CPU}}$): **15.0 W** (configurable via `cpu_tdp_watts`).
+- Default simulation parameters: **10 req/user**, **60 s** concurrency window, **8 peak hours/day**, Carbon Intensity ($CI$) **850 $\text{gCO}_2\text{e/kWh}$**, and electricity tariff **Rp 1,444.70/kWh**.
+- **Power Usage Effectiveness (PUE)** is intentionally excluded because the scope is process-level CPU compute energy rather than total data-center facility energy.
 
 ### 2. Amdahl's Law Workload Decomposition
 
@@ -181,8 +183,8 @@ $$E_{\text{new}} = E_{\text{baseline}} \times \left(\frac{f_{\text{fw}}}{S_{\tex
 
 ### Modeling Scope & Caveats
 
-* **Comparative TDP Model:** Energy calculations use a constant TDP-based power model rather than physical wattmeter or hardware RAPL readings. Results are best interpreted as **comparative metrics** (e.g., before vs. after refactoring) under consistent power assumptions.
-* **Projected Simulations:** Multi-user capacity tiers, native PHP extension offload savings (30%–75%), and cross-framework comparisons rely on analytical modeling and synthetic benchmark coefficients—they serve as planning baselines and hypotheses to be validated with controlled load testing, not guaranteed production measurements.
+- **Comparative TDP Model:** Energy calculations use a constant TDP-based power model rather than physical wattmeter or hardware RAPL readings. Results are best interpreted as **comparative metrics** (e.g., before vs. after refactoring) under consistent power assumptions.
+- **Projected Simulations:** Multi-user capacity tiers, native PHP extension offload savings (30%–75%), and cross-framework comparisons rely on analytical modeling and synthetic benchmark coefficients—they serve as planning baselines and hypotheses to be validated with controlled load testing, not guaranteed production measurements.
 
 ---
 
@@ -198,8 +200,8 @@ cargo build --release
 
 Both release binaries are generated from the same entry point (`Cargo.toml`):
 
-* Windows: `target/release/greenprofiler.exe` and `target/release/gp.exe`
-* Linux / macOS: `target/release/greenprofiler` and `target/release/gp`
+- Windows: `target/release/greenprofiler.exe` and `target/release/gp.exe`
+- Linux / macOS: `target/release/greenprofiler` and `target/release/gp`
 
 To run the calibrated audit and simulation test suite:
 
